@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;width:1920px;height:1080px;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 40%,#16233d 0%,#0b1324 60%,#070c18 100%);
+    font-family:'Inter','DejaVu Sans',sans-serif;color:#e8edf5}
+  #gl{position:absolute;left:0;top:0;width:1920px;height:1080px}
+  #svg{position:absolute;left:0;top:0;width:1920px;height:1080px}
+  #ov{position:absolute;left:0;top:0;width:1920px;height:1080px}
+  #chart{position:absolute}
+  .chip{position:absolute;left:60px;top:48px;display:flex;align-items:center;gap:16px}
+  .chip .n{font-size:22px;font-weight:700;color:#0b1324;background:#d08850;border-radius:8px;padding:6px 12px}
+  .chip .t{font-size:30px;font-weight:600;letter-spacing:.3px}
+  .card{position:absolute;background:rgba(14,24,44,.82);border:1px solid rgba(208,136,80,.45);
+    border-radius:14px;padding:18px 24px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:25px;line-height:1.38}
+  .card h3{margin:0 0 6px 0;font-size:21px;color:#d08850;font-weight:700;letter-spacing:.6px;text-transform:uppercase}
+  .card b{color:#ffcf99;font-weight:700}
+  .card .m{color:#8ea0b8;font-size:20px}
+  .big{font-size:46px;font-weight:700;color:#fff}
+  .row{display:flex;gap:16px;align-items:flex-start;margin:6px 0}
+  .num{min-width:38px;height:38px;border-radius:50%;background:#d08850;color:#0b1324;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:21px}
+  .lbl{position:absolute;font-size:22px;padding:6px 12px;background:rgba(10,18,34,.85);border-left:3px solid #d08850;border-radius:4px;white-space:nowrap}
+  .lbl .m{color:#8ea0b8;font-size:18px}
+  .warn{border-color:#ff8a65 !important}
+  .ok{border-color:#81c784 !important}
+  .title{position:absolute;left:0;width:1920px;text-align:center}
+</style></head>
+<body>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<svg id="svg" width="1920" height="1080"></svg>
+<canvas id="chart" width="10" height="10"></canvas>
+<div id="ov"></div>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module" src="/src/stage.js"></script>
+</body></html>

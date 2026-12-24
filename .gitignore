@@ -139,3 +139,8 @@ cython_debug/
 
 # VSCode
 .vscode/
+# Explainer video outputs (large binaries); sources in EngineDesign/video/src are tracked
+EngineDesign/video/*
+!EngineDesign/video/src/
+!EngineDesign/video/README.md
+EngineDesign/video/src/__pycache__/
