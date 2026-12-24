@@ -20,7 +20,10 @@ Chain of models, from the combustion to the coolant:
  4. Hot side heat transfer: Bartz with local core transport properties and the
     sigma correction at the actual hot-wall temperature.
  5. Wall: 2D finite-volume conduction in a polar rib sector (one half channel
-    pitch, 1 mm hot wall, round 1.4 mm channel at 1.75 mm depth, 3 mm jacket),
+    pitch, round channel centred 1.75 mm from the gas surface, 3 mm jacket).
+    Channels step down toward the throat as modelled in chamber.part:
+    1.2 mm in the exit cone, 1.0 mm from mid-divergent to mid-convergent,
+    1.3 mm from there to the outlet (hot wall 1.15 / 1.25 / 1.1 mm),
     transient (implicit Euler, 0.02 s), CuCrZr k = 320 W/m/K.
  6. Coolant: 0.354 kg/s ethanol (CoolProp), 75 bar, 298 K at the nozzle exit,
     counter-flow, Gnielinski + Darcy, marched every time step.
@@ -38,7 +41,7 @@ from math import gamma as Gamma
 # ---------------------------------------------------------------- geometry (as modelled in chamber.part)
 mm = 1e-3
 rt, re, rc, l_cyl = 22 * mm, 41 * mm, 54 * mm, 200 * mm
-wall, chan_c, ch_d, jacket = 1.0 * mm, 1.75 * mm, 1.4 * mm, 3.0 * mm
+wall, chan_c, jacket = 1.0 * mm, 1.75 * mm, 3.0 * mm
 skin = wall + 1.5 * mm + jacket          # 5.5 mm total
 n_ch = 40
 div, conv = np.radians(15), np.radians(30)
@@ -52,6 +55,18 @@ dk = rcc * np.tan(conv / 2)
 p_ct = (rc - dk * np.sin(conv), z_v - dk * np.cos(conv))
 p_cy = (rc, z_v + dk)
 z_f = z_v + l_cyl
+# channel steps (mid-points of the straight runs, as in chamber.part)
+z_dm = (14 * mm + p_dt[1] + chan_c * np.sin(div)) / 2
+z_cm = ((p_ut[1] - chan_c * np.sin(conv)) + (p_ct[1] - chan_c * np.sin(conv))) / 2
+
+
+def ch_d_at(z):
+    """Local round-channel diameter."""
+    if z < z_dm:
+        return 1.2 * mm
+    if z <= z_cm:
+        return 1.0 * mm
+    return 1.3 * mm
 
 
 def Rg(z):
@@ -245,7 +260,7 @@ nth = 14
 dth = (np.pi / n_ch) / nth                        # half pitch
 
 
-def build_sector(R):
+def build_sector(R, ch_d):
     """Pre-assemble the conduction operator of one station (polar rib sector)."""
     r = R + (np.arange(nr) + 0.5) * dr
     th = (np.arange(nth) + 0.5) * dth
@@ -319,18 +334,19 @@ def coolant_h(Tc, Pcool, A_c, Dh):
     return Nu * k / Dh, cp, f, rho, v
 
 
-A_ch = n_ch * np.pi / 4 * ch_d**2
 times_out = [0.0, 0.1, 0.25, 0.5, 1.0, 2.0, 3.0, 5.0]
 
 
 def run_case(L_e, label, dt=0.05, t_end=5.0, t_ramp=0.3):
     Taw, wet, x_dry = layer_temperatures(L_e)
-    secs = [build_sector(R) for R in R_st]
+    d_st = np.array([ch_d_at(z) for z in z_st])
+    secs = [build_sector(R, d) for R, d in zip(R_st, d_st)]
     T = [np.full(nr * nth, 293.15) for _ in z_st]
     Twg = np.full(len(z_st), 293.15)
     order_c = np.argsort(z_st)          # coolant runs from the exit (z = 0) upward
     dz = np.gradient(z_st)
     snaps, hist = {}, []
+    vmax = 0.0
     t = 0.0
     nsteps = int(round(t_end / dt))
     for n in range(nsteps + 1):
@@ -339,7 +355,8 @@ def run_case(L_e, label, dt=0.05, t_end=5.0, t_ramp=0.3):
         Tcs, Twc_s, Pcs, qs = np.zeros(len(z_st)), np.zeros(len(z_st)), np.zeros(len(z_st)), np.zeros(len(z_st))
         for i in order_c:
             R = R_st[i]
-            hc, cp, f, rho, v = coolant_h(Tc, Pcool, A_ch, ch_d)
+            d_i = d_st[i]
+            hc, cp, f, rho, v = coolant_h(Tc, Pcool, n_ch * np.pi / 4 * d_i**2, d_i)
             hg = bartz(i, Twg[i]) * ramp**0.8
             Taw_i = 293.15 + (Taw[i] - 293.15) * (1 if ramp > 0 else 0)
             Tn, q_in = solve_sector(secs[i], T[i], hg, Taw_i, hc, Tc, dt if n > 0 else None)
@@ -354,7 +371,8 @@ def run_case(L_e, label, dt=0.05, t_end=5.0, t_ramp=0.3):
             qs[i] = q_in / ((R) * np.pi / n_ch) if n > 0 else 0.0
             Tcs[i], Pcs[i] = Tc, Pcool
             Tc += Q / (mdot_f * cp)
-            Pcool -= f * dz[i] / ch_d * 0.5 * rho * v**2
+            Pcool -= f * dz[i] / d_i * 0.5 * rho * v**2
+            vmax = max(vmax, v)
         # store
         prof = np.array([Tn_.reshape(nr, nth).mean(axis=1) for Tn_ in T])      # (nz, nr) circumferential mean
         for to in times_out:
@@ -367,7 +385,7 @@ def run_case(L_e, label, dt=0.05, t_end=5.0, t_ramp=0.3):
     print(f'[{label}] liquid film dries at x = {x_dry if x_dry is not None else float("nan"):.0f} mm | '
           f'steady: max hot wall {s["Twg"].max():.0f} K at z = {z_st[np.argmax(s["Twg"])]*1e3:.0f} mm, '
           f'max coolant-side wall {s["Twc"].max():.0f} K, coolant out {s["Tcool"].max():.0f} K, '
-          f'dP {(75e5 - s["P"][np.argmax(z_st)])/1e5:.1f} bar, heat load {np.sum(s["q"]*2*np.pi*R_st*np.gradient(z_st))/1e3:.0f} kW')
+          f'dP {(75e5 - s["P"][np.argmax(z_st)])/1e5:.1f} bar, v_max {vmax:.1f} m/s, heat load {np.sum(s["q"]*2*np.pi*R_st*np.gradient(z_st))/1e3:.0f} kW')
     h = np.array(hist)
     t95 = h[np.argmax(h[:, 1] >= 293.15 + 0.95 * (h[-1, 1] - 293.15)), 0]
     print(f'           hot wall reaches 95 % of steady rise at t = {t95:.2f} s')
@@ -376,6 +394,7 @@ def run_case(L_e, label, dt=0.05, t_end=5.0, t_ramp=0.3):
 
 if __name__ == '__main__':
     cases = [(None, 'No film credit'), (25 * mm, 'Film, L_e 25 mm'), (50 * mm, 'Film, L_e 50 mm'), (100 * mm, 'Film, L_e 100 mm')]
+    print(f'channel steps: 1.2 mm below z = {z_dm*1e3:.1f} mm, 1.0 mm to z = {z_cm*1e3:.1f} mm, 1.3 mm above (throat z = {z_t*1e3:.1f} mm)')
     results = [run_case(L, lab) for L, lab in cases]
     # ------------------------------------------------ tables for the tab (°C)
     C = lambda K: np.round(np.asarray(K) - 273.15, 1)
