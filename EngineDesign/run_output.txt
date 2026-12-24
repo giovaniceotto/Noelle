@@ -1,0 +1,75 @@
+==============================================================================
+1. THERMOCHEMISTRY (shifting equilibrium, Cantera GRI-3.0 products)
+==============================================================================
+Global O/F 3.52:  Tc = 2881 K, M = 24.28, gamma = 1.235, c* = 1537 m/s, eps_opt(SL) = 2.85
+  core (15 % film, v2)         O/F = 4.14  ->  Tc =   3007 K
+  core (33 % film, thesis)     O/F = 5.28  ->  Tc =   3036 K
+  stoichiometric               O/F = 5.28  ->  Tc =   3036 K
+Nozzle eps = 3.5: pe = 0.744 bar (Summerfield limit ~0.41 bar -> attached), Cf_SL = 1.337, Cf_vac = 1.574
+  ideal Isp_SL = 209.6 s, Isp_vac = 246.7 s
+Real: c* = 1430 m/s, Cf_SL = 1.311, Isp_SL = 191.1 s
+  At = 1526 mm^2,  Dt = 44.1 mm,  De = 82.5 mm,  Dc = 108.0 mm
+  mdot = 1.601 kg/s  (ox 1.247, fuel 0.354 = core 0.301 + film 0.053)
+  Propellant for 5 s: N2O 6.23 kg, fuel 1.77 kg; total impulse 15.0 kN.s
+L* = 1.25 m -> cylinder length 179 mm + convergent 55 mm (30 deg half-angle)
+  chosen cylinder 200 mm -> L* = 1.37 m, residence ~ 1.99 ms
+==============================================================================
+2. N2O INJECTOR (Dyer NHNE)
+==============================================================================
+Thesis 10 x 1.5 mm, P1 = Psat(25 C) = 56.5 bar: Dyer 0.564 kg/s (SPI 0.916, HEM 0.212)  vs required 1.099 kg/s  -> UNDER-SIZED
+v2 design point: N2O at injector 20 C, 58.0 bar (subcooled), G = 34642 kg/s/m2 -> A_ox = 36.0 mm^2
+  -> 42 orifices of 1.04 mm (6 per swirl element), L/D = 6 (long, for Cd ~ 0.66 per Dyer)
+  injector dP = 43.0 bar = 287 % of Pc (>20 % -> feed-coupled stability margin)
+  T_ox =   25 C, P1 =  56.5 bar -> mdot_ox = 1.161 kg/s
+  T_ox =   20 C, P1 =  58.0 bar -> mdot_ox = 1.260 kg/s
+  T_ox =   15 C, P1 =  58.0 bar -> mdot_ox = 1.326 kg/s
+  T_ox =   20 C, P1 =  55.0 bar -> mdot_ox = 1.202 kg/s
+  (first line = un-supercharged 25 C tank, for comparison)
+==============================================================================
+3. ETHANOL PRESSURE-SWIRL ELEMENTS
+==============================================================================
+Fuel density at 370 K: 740 kg/m3; 7 elements x 43.0 g/s, dP = 45 bar
+  orifice d_o = 1.36 mm, swirl chamber D_s = 3.41 mm, 3 tangential ports d_p = 0.90 mm
+  A = 1.41, phi = 0.570, Cd = 0.360, film t = 235 um
+  cone half-angle inviscid 37.9 deg -> VOF-calibrated ~28 deg; SMD (Lefebvre) ~24 um
+  Elements: 1 on axis + 6 on a 27 mm pitch-radius ring; each ringed by 6 N2O jets angled 20 deg inward
+  so the jets hit the fuel sheet ~6 mm from the face (unlike jet-on-sheet impingement).
+Film cooling 53 g/s: 24 holes x 0.5 mm on r = 50 mm (dP 1.5 bar), fed by a replaceable jet d = 1.06 mm
+==============================================================================
+4. ACOUSTICS
+==============================================================================
+Frozen sound speed 1104 m/s -> 1T = 5990 Hz (thesis 6009 Hz), 1L ~ 2424 Hz
+Cavity gas assumed 1872 K (0.65 Tc) -> a = 909 m/s
+ pair  f_target   cavity length (r = 4 mm, neck 2x2x4 mm)
+  1      5990 Hz     7.8 mm
+  2      6290 Hz     7.1 mm
+  3      5691 Hz     8.7 mm
+  4      6589 Hz     6.5 mm
+  5      5391 Hz     9.7 mm
+  (thesis tuned with 2938 K core gas -> cavities ~25 % too short if the cavity gas is cooler)
+==============================================================================
+5. REGENERATIVE COOLING
+==============================================================================
+Bartz without film-cooling credit (conservative):
+CuCrZr (C18150) liner: wall 1.0 mm, 40 channels 1.2 mm wide, 1.5 mm deep tapering to 0.7 mm at throat, hg x 1.0
+  peak q 8.7 MW/m2 at throat; max hot wall 797 K, max coolant-side wall 781 K
+  coolant 299 -> 503 K, jacket dP 1.5 bar, v = 6.2-14.2 m/s, heat load 254 kW
+  ethanol Psat at hottest coolant-side wall 60.8 bar vs local coolant 73 bar
+Inconel 718 LPBF: wall 0.7 mm, 40 channels 1.2 mm wide, 1.5 mm deep tapering to 0.7 mm at throat, hg x 1.0
+  peak q 7.2 MW/m2 at throat; max hot wall 1020 K, max coolant-side wall 779 K
+  coolant 299 -> 491 K, jacket dP 1.6 bar, v = 6.2-14.1 m/s, heat load 232 kW
+  ethanol Psat at hottest coolant-side wall 60.8 bar vs local coolant 73 bar
+With 15 % fuel film (hg reduced ~35 %, typical film effectiveness at this injection rate - ESTIMATE):
+CuCrZr (C18150) liner: wall 1.0 mm, 40 channels 1.2 mm wide, 1.5 mm deep tapering to 0.7 mm at throat, hg x 0.65
+  peak q 6.2 MW/m2 at throat; max hot wall 693 K, max coolant-side wall 673 K
+  coolant 299 -> 454 K, jacket dP 1.6 bar, v = 6.2-13.9 m/s, heat load 176 kW
+  ethanol Psat at hottest coolant-side wall 60.8 bar vs local coolant 73 bar
+-> CuCrZr liner selected (IN718 hot wall exceeds ~1050 K at the throat without film credit).
+==============================================================================
+6. STRUCTURE (proof = 1.5 x MEOP; ultimate FoS 2.0 on yield at temperature)
+==============================================================================
+Jacket (316L, brazed closeout): t_min = 4.91 mm for 75 bar -> use 5 mm
+Hot wall between ribs at throat: bending 22 MPa + thermal; CuCrZr yield at 797 K ~ 250 MPa
+  thermal stress across wall (dT = 27 K): 40 MPa -> combined 62 MPa
+Injector flange: separating force at proof 25.4 kN; 12 x M6 A4-80 -> 4.24 kN/bolt (proof load 10.3 kN) OK
+done.
