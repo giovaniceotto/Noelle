@@ -49,7 +49,34 @@ throat sizing equations and the acoustic-cavity formula are also consistent.
   is marginal, so CuCrZr is selected.
 * Pressure budget: fuel tank about 80 bar → jacket inlet 75 bar → injector 60 bar → Δp 45 bar →
   chamber 15 bar. N2O injector Δp 43 bar (≫ 20 % Pc, against chugging and flashback).
-* Flange: 12 × M6 A4-80, 4.2 kN per bolt at proof with a factor of 2 (bolt proof load 10 kN).
+* Flange (v2.1): 16 × M8 A4-80 in helical inserts, 22 N·m → about 220 kN clamp against about 59 kN at MEOP (chamber pressure plus the fuel transfer annulus).
+
+
+## v2.1 — safety-review fixes and simulations
+
+**Design changes**, all in the 3D model and its Build it tab:
+
+* **Swirl inserts:** each seals on a bonded FKM washer under a collar. The back plug is pressed in and seal-welded.
+* **N2O dome:** two O-rings between the N2O plenum and the film-fuel groove, with a vent to atmosphere between them. Held by 12 × M8 A4-80 screws at 22 N·m with PFPE on the threads.
+* **Faceplate:** now LPBF 316L, so the galleries and resonators are closed inside the plate and the rim plugs are gone.
+* **Ports:** spot-faced fuel-inlet and igniter pads, and a jacket-outlet thermocouple port (abort redline 430 K).
+* **Thrust mount:** 4 thrust lugs on the chamber flange (M10 on a 204 mm circle). No thrust goes through the N2O fitting.
+* **N2O jets:** 42 × Ø1.05 mm, angled 20° inward with L/D 6 and fed from counterbores, as the calculation assumed.
+* **Resonators:** 12 Helmholtz resonators in the hot face at r = 46 mm (neck Ø8 × 3 mm, 15 mm cavities). They are tuned to 0.9–1.1 × the real 1T mode (5.03 kHz) and give about 6.6 % open area. Estimated 1T damping goes from about 75 /s to about 1450 /s.
+* **Igniter:** enters 15 mm below the face, aimed 45° up into the outer recirculation zone.
+* **Cooling channels:** stepped round channels, Ø1.2 mm in the exit cone, Ø1.0 mm around the throat and Ø1.3 mm in the chamber.
+* **Build it:** each part is proofed on its own. The finished injector is proofed on its own screws, then the assembled engine is cold-flowed with water at full feed pressure. The start and shutdown sequence is programmed with interlocks: igniter flame proven before the main valves open, Pc above 7.5 bar by T+0.3 s, jacket-outlet temperature redline, and an N2 purge.
+
+**Simulations.** The scripts are in this folder, and each has a tab in the artifact:
+
+| Tab | Script | Main result (estimates) |
+|---|---|---|
+| Temperature distribution | `thermal_sim.py` | Spray evaporation, then Cantera equilibrium along the chamber, the fuel film, Bartz heat transfer, 2-D transient conduction through a rib sector, and the ethanol coolant. Peak hot wall 279 °C with best-estimate film credit, 401 °C with none. The coolant-side wall is above the ~330 °C coking onset only with no film credit. |
+| Ignition | `ignition_analysis.py` | The flame holds itself once lit: recirculation time 0.75 ms against a blow-out time of 3.2 µs (236× margin). The cold mixture does not self-ignite below about 1000 K, so the torch is needed only at start. Hard-start limit about 4.6 g of unburnt propellant. |
+| Wall stress | `wall_stress.py` | Pressure safety factor 5.3 or more. The hot wall yields from liner/jacket thermal restraint on every firing, so low-cycle fatigue sets the life at roughly 300–780 firings (nozzle exit worst). |
+| Acoustics | `acoustics_modes.py` | Modes 1L 2.14, 1T 5.03, 2T 7.77, 1R 9.60 kHz. 1T is damped for combustion-response index n up to about 1.5. Chugging margin 5.8×. |
+
+**Corrections to v2 numbers above:** the fuel leaving the jacket can reach 450–503 K when there is little film credit. At that temperature ethanol's vapour pressure exceeds Pc, so the fuel would flash in the swirl elements. The thermocouple redline and a hot-fuel flow test of the inserts are now required, and the script flags this. The old thermal-stress line (62 MPa) left out the liner-vs-jacket restraint, which is the dominant term.
 
 ## Open risks (verify on the test stand)
 

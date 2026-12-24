@@ -54,22 +54,26 @@ Bartz without film-cooling credit (conservative):
 CuCrZr (C18150) liner: wall 1.0 mm, 40 channels 1.2 mm wide, 1.5 mm deep tapering to 0.7 mm at throat, hg x 1.0
   peak q 8.7 MW/m2 at throat; max hot wall 797 K, max coolant-side wall 781 K
   coolant 299 -> 503 K, jacket dP 1.5 bar, v = 6.2-14.2 m/s, heat load 254 kW
-  ethanol Psat at hottest coolant-side wall 60.8 bar vs local coolant 73 bar
+  hottest coolant-side wall 781 K is ABOVE ethanol T_crit (514 K): supercritical/pseudo-boiling and coking risk at the wall; keep it below ~600 K (coking onset)
+  WARNING fuel at injector 503 K: Psat 51 bar > Pc -> fuel flashes in the swirl elements (sized for 370 K). Redline jacket outlet ~430 K.
 Inconel 718 LPBF: wall 0.7 mm, 40 channels 1.2 mm wide, 1.5 mm deep tapering to 0.7 mm at throat, hg x 1.0
   peak q 7.2 MW/m2 at throat; max hot wall 1020 K, max coolant-side wall 779 K
   coolant 299 -> 491 K, jacket dP 1.6 bar, v = 6.2-14.1 m/s, heat load 232 kW
-  ethanol Psat at hottest coolant-side wall 60.8 bar vs local coolant 73 bar
+  hottest coolant-side wall 779 K is ABOVE ethanol T_crit (514 K): supercritical/pseudo-boiling and coking risk at the wall; keep it below ~600 K (coking onset)
+  WARNING fuel at injector 491 K: Psat 41 bar > Pc -> fuel flashes in the swirl elements (sized for 370 K). Redline jacket outlet ~430 K.
 With 15 % fuel film (hg reduced ~35 %, typical film effectiveness at this injection rate - ESTIMATE):
 CuCrZr (C18150) liner: wall 1.0 mm, 40 channels 1.2 mm wide, 1.5 mm deep tapering to 0.7 mm at throat, hg x 0.65
   peak q 6.2 MW/m2 at throat; max hot wall 693 K, max coolant-side wall 673 K
   coolant 299 -> 454 K, jacket dP 1.6 bar, v = 6.2-13.9 m/s, heat load 176 kW
-  ethanol Psat at hottest coolant-side wall 60.8 bar vs local coolant 73 bar
+  hottest coolant-side wall 673 K is ABOVE ethanol T_crit (514 K): supercritical/pseudo-boiling and coking risk at the wall; keep it below ~600 K (coking onset)
+  WARNING fuel at injector 454 K: Psat 20 bar > Pc -> fuel flashes in the swirl elements (sized for 370 K). Redline jacket outlet ~430 K.
 -> CuCrZr liner selected (IN718 hot wall exceeds ~1050 K at the throat without film credit).
 ==============================================================================
 6. STRUCTURE (proof = 1.5 x MEOP; ultimate FoS 2.0 on yield at temperature)
 ==============================================================================
 Jacket (316L, brazed closeout): t_min = 4.91 mm for 75 bar -> use 5 mm
 Hot wall between ribs at throat: bending 22 MPa + thermal; CuCrZr yield at 797 K ~ 250 MPa
-  thermal stress across wall (dT = 27 K): 40 MPa -> combined 62 MPa
-Injector flange: separating force at proof 25.4 kN; 12 x M6 A4-80 -> 4.24 kN/bolt (proof load 10.3 kN) OK
+  through-wall gradient stress (dT = 27 K): 40 MPa
+  liner-vs-jacket restraint (dT ~ 452 K): 1320 MPa >> yield at temperature -> hot wall yields every firing; low-cycle fatigue governs life (see Wall stress tab)
+Injector flange: separating force at MEOP 59.3 kN (chamber + fuel annulus), 16 x M8 A4-80 clamp ~220 kN -> margin 3.7
 done.

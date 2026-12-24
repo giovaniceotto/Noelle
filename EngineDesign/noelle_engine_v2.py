@@ -413,8 +413,17 @@ def regen(mat, k_w, t_wall, n_ch, w_ch, h_ch, h_thr=None, film=1.0, Pin=75e5, ve
               f'max coolant-side wall {out[:,6].max():.0f} K')
         print(f'  coolant {out[0,7]-0:.0f} -> {out[-1,7]:.0f} K, jacket dP {(Pin-out[-1,8])/1e5:.1f} bar, '
               f'v = {out[:,9].min():.1f}-{out[:,9].max():.1f} m/s, heat load {np.sum(out[:,4]*2*np.pi*out[:,1]*dx)/1e3:.0f} kW')
-        Psat = PropsSI('P', 'T', min(out[:, 6].max(), 513.0), 'Q', 0, 'Ethanol')
-        print(f'  ethanol Psat at hottest coolant-side wall {Psat/1e5:.1f} bar vs local coolant {out[:,8].min()/1e5:.0f} bar')
+        Twc_max = out[:, 6].max()
+        if Twc_max < 514.0:
+            Psat = PropsSI('P', 'T', Twc_max, 'Q', 0, 'Ethanol')
+            print(f'  ethanol Psat at hottest coolant-side wall {Psat/1e5:.1f} bar vs local coolant {out[:,8].min()/1e5:.0f} bar')
+        else:
+            print(f'  hottest coolant-side wall {Twc_max:.0f} K is ABOVE ethanol T_crit (514 K): supercritical/pseudo-boiling '
+                  f'and coking risk at the wall; keep it below ~600 K (coking onset)')
+        Tf = out[-1, 7]
+        if Tf > 430:
+            print(f'  WARNING fuel at injector {Tf:.0f} K: Psat {PropsSI("P","T",min(Tf,513.0),"Q",0,"Ethanol")/1e5:.0f} bar > Pc '
+                  f'-> fuel flashes in the swirl elements (sized for 370 K). Redline jacket outlet ~430 K.')
     return out
 
 print('Bartz without film-cooling credit (conservative):')
@@ -447,13 +456,20 @@ print(f'Hot wall between ribs at throat: bending {sig_b/1e6:.0f} MPa + thermal; 
 E, alpha_t, nu = 115e9, 17e-6, 0.33
 dT_wall = res[imax, 5] - res[imax, 6]
 sig_th = E * alpha_t * dT_wall / (2 * (1 - nu))
-print(f'  thermal stress across wall (dT = {dT_wall:.0f} K): {sig_th/1e6:.0f} MPa -> combined {(sig_b+sig_th)/1e6:.0f} MPa')
-# flange bolts: injector to chamber
+print(f'  through-wall gradient stress (dT = {dT_wall:.0f} K): {sig_th/1e6:.0f} MPa')
+# dominant term: hot liner restrained by the cool jacket (bulk mean-temperature difference)
+T_jacket = 0.5 * (res[imax, 7] + 298.15)
+dT_bulk = 0.5 * (res[imax, 5] + res[imax, 6]) - T_jacket
+sig_restr = E * alpha_t * dT_bulk / (1 - nu)
+print(f'  liner-vs-jacket restraint (dT ~ {dT_bulk:.0f} K): {sig_restr/1e6:.0f} MPa >> yield at temperature '
+      f'-> hot wall yields every firing; low-cycle fatigue governs life (see Wall stress tab)')
+# flange bolts: injector to chamber (v2.1: 16 x M8 A4-80 into helical inserts, 160 mm BC)
+# separating load = chamber pressure to the hot-gas seal + fuel pressure on the transfer annulus
 D_seal = Dc + 12e-3
-F_sep = 1.5 * Pc * np.pi / 4 * D_seal**2
-n_b = 12
-As_M6 = 20.1e-6
-F_bolt = F_sep * 2.0 / n_b
-print(f'Injector flange: separating force at proof {F_sep/1e3:.1f} kN; {n_b} x M6 A4-80 -> {F_bolt/1e3:.2f} kN/bolt '
-      f'(proof load {0.64*800e6*As_M6/1e3*1.0:.1f} kN) OK')
+r_ann_in, r_ann_out = 0.060, 0.072
+F_sep_meop = 15e5 * np.pi / 4 * D_seal**2 + 85e5 * np.pi * (r_ann_out**2 - r_ann_in**2)
+n_b, As_M8 = 16, 36.6e-6
+F_clamp = n_b * 22.0 / (0.2 * 0.008)   # T = K F d, 22 N.m, K = 0.2
+print(f'Injector flange: separating force at MEOP {F_sep_meop/1e3:.1f} kN (chamber + fuel annulus), '
+      f'{n_b} x M8 A4-80 clamp ~{F_clamp/1e3:.0f} kN -> margin {F_clamp/F_sep_meop:.1f}')
 print('done.')
