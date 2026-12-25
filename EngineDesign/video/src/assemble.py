@@ -15,6 +15,24 @@ def probe_frames(p):
     return int(r.stdout.strip())
 
 
+def chunks(s, e, txt, limit=130):
+    """Split a long sentence into caption pieces of <= limit chars (two lines), timed by length."""
+    words, parts, cur = txt.split(), [], ''
+    n_parts = max(1, -(-len(txt) // limit))
+    target = len(txt) / n_parts
+    for w_ in words:
+        if cur and len(cur) + len(w_) + 1 > target + 12 and len(parts) < n_parts - 1:
+            parts.append(cur); cur = w_
+        else:
+            cur = (cur + ' ' + w_).strip()
+    parts.append(cur)
+    out, t, total = [], s, sum(len(x) for x in parts)
+    for x in parts:
+        d = (e - s) * len(x) / total
+        out.append((t, t + d - (0.05 if x is not parts[-1] else 0), x)); t += d
+    return out
+
+
 pcm, t0, events, lst = [], 0.0, [], []
 for m in meta:
     clip = f'{work}/clips/{m["id"]}.mp4'
@@ -25,7 +43,8 @@ for m in meta:
     a = np.concatenate([a, np.zeros(max(0, ns - len(a)), np.int16)])[:ns]
     pcm.append(a)
     for s, e, txt in m['subs']:
-        events.append((t0 + s, t0 + e, txt))
+        for cs, ce, ct in chunks(s, e, txt):
+            events.append((t0 + cs, t0 + ce, ct))
     lst.append(f"file '{os.path.abspath(clip)}'")
     t0 += dur
 audio = np.concatenate(pcm)
@@ -60,7 +79,7 @@ ass = ['[Script Info]', 'ScriptType: v4.00+', 'PlayResX: 1920', 'PlayResY: 1080'
        '', '[Events]', 'Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text']
 srt = []
 for i, (s, e, txt) in enumerate(events):
-    ass.append(f'Dialogue: 0,{ts(s)},{ts(e + 0.15)},Sub,,0,0,0,,{wrap(txt)}')
+    ass.append(f'Dialogue: 0,{ts(s)},{ts(e + 0.12)},Sub,,0,0,0,,{wrap(txt)}')
     f = lambda x: f'{int(x // 3600):02d}:{int(x % 3600 // 60):02d}:{int(x % 60):02d},{int(round(x % 1 * 1000)) % 1000:03d}'
     srt.append(f'{i + 1}\n{f(s)} --> {f(e + 0.15)}\n{txt}\n')
 open(f'{work}/subs.ass', 'w').write('\n'.join(ass) + '\n')

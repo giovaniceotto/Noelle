@@ -295,7 +295,7 @@ export const SEGS = {
     S.X.stand.visible = true;
     const burn = t - f0; const amp = burn < 0 ? 0 : ss(0, 0.4, burn) * (1 - ss(T - 4, T - 2, t));
     S.plume(t, amp, 1.5); if (amp > 0.01) { S.X.glow.visible = true; S.X.glow.material.opacity = 0.25 * amp; }
-    S.cam({ target: [0, 130, -200], dist: lerp(3000, 2500, t / T), az: -75 + t * 1.2, el: 10, shift: -330 });
+    S.cam({ target: [0, 130, -60], dist: lerp(3100, 2600, t / T), az: -75 + t * 1.2, el: 10, shift: -330 });
     S.chip(t, T, '15', 'On the test stand');
     S.card(t, 1, T + 1, `<h3>Stand</h3>Hung from <b>4 thrust lugs</b> on a load cell, nozzle down<br>Fuel in at <b>±X</b> near the exit · N₂O in at the dome`, cardR(140, { width: '640px', left: '1200px' }));
     S.card(t, f0, T + 1, `<h3>5 s burn (predicted)</h3><b>3.0 kN</b> · <b>1.60 kg/s</b><br><b>6.2 kg</b> N₂O + <b>1.8 kg</b> fuel`, cardR(380, { width: '640px', left: '1200px' }));
